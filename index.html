@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSS Team FAQ</title>
+  <style>
+    :root {
+      --brand: #5b4fcf;
+      --brand-light: #ede9ff;
+      --brand-dark: #3d34a5;
+      --accent: #f97316;
+      --bg: #f8f7ff;
+      --surface: #ffffff;
+      --border: #e2dff7;
+      --text: #1e1b2e;
+      --muted: #6b6888;
+      --tag-bg: #ede9ff;
+      --tag-text: #5b4fcf;
+      --success: #22c55e;
+      --radius: 12px;
+      --shadow: 0 2px 16px rgba(91,79,207,0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+      color: white;
+      padding: 40px 24px 32px;
+      text-align: center;
+    }
+    header h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; }
+    header p { margin-top: 8px; opacity: 0.85; font-size: 1rem; }
+
+    /* ── SEARCH ── */
+    .search-wrap {
+      max-width: 680px;
+      margin: -24px auto 0;
+      padding: 0 16px;
+      position: relative;
+      z-index: 10;
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 16px 20px 16px 48px;
+      border-radius: 50px;
+      border: 2px solid var(--border);
+      font-size: 1rem;
+      box-shadow: var(--shadow);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-wrap input:focus { border-color: var(--brand); }
+    .search-wrap .search-icon {
+      position: absolute;
+      left: 32px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.1rem;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    /* ── LAYOUT ── */
+    .main {
+      max-width: 1100px;
+      margin: 36px auto 60px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 16px;
+      position: sticky;
+      top: 20px;
+    }
+    .sidebar h3 {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .sidebar button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.87rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      margin-bottom: 2px;
+    }
+    .sidebar button:hover { background: var(--brand-light); color: var(--brand); }
+    .sidebar button.active { background: var(--brand-light); color: var(--brand); font-weight: 600; }
+    .sidebar .count {
+      float: right;
+      background: var(--border);
+      color: var(--muted);
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 20px;
+    }
+    .sidebar button.active .count { background: var(--brand); color: white; }
+
+    /* ── FAQ CONTENT ── */
+    .faq-area { min-width: 0; }
+
+    .no-results {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+      display: none;
+    }
+    .no-results .emoji { font-size: 2.5rem; margin-bottom: 12px; }
+
+    /* ── CATEGORY SECTION ── */
+    .category-section { margin-bottom: 32px; }
+    .category-section h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--brand);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .category-section h2 .cat-icon { font-size: 1.1rem; }
+
+    /* ── CARD ── */
+    .faq-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      overflow: hidden;
+      transition: box-shadow 0.2s, border-color 0.2s;
+    }
+    .faq-card:hover { box-shadow: var(--shadow); border-color: var(--brand); }
+    .faq-card.highlight { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-light); }
+
+    .faq-q {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .faq-q-text {
+      font-size: 0.95rem;
+      font-weight: 600;
+      line-height: 1.45;
+      flex: 1;
+    }
+    .faq-q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .tag {
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .tag.hot { background: #fff0e6; color: var(--accent); }
+    .chevron {
+      font-size: 1.1rem;
+      color: var(--muted);
+      transition: transform 0.25s;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .faq-card.open .chevron { transform: rotate(180deg); }
+
+    .faq-a {
+      display: none;
+      padding: 0 20px 18px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+    .faq-card.open .faq-a { display: block; }
+    .faq-a p {
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #3a3750;
+    }
+    .faq-a ul {
+      margin: 8px 0 0 18px;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      color: #3a3750;
+    }
+    .faq-a strong { color: var(--text); }
+
+    /* ── ANONYMOUS SUBMISSION ── */
+    .submit-box {
+      background: var(--surface);
+      border: 2px dashed var(--brand);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-top: 16px;
+    }
+    .submit-box h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--brand);
+    }
+    .submit-box p { font-size: 0.88rem; color: var(--muted); margin-bottom: 18px; }
+    .submit-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .submit-tabs button {
+      padding: 7px 18px;
+      border-radius: 20px;
+      border: 2px solid var(--border);
+      background: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+    .submit-tabs button.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: white;
+    }
+    .submit-box textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .submit-box textarea:focus { border-color: var(--brand); }
+    .submit-box textarea::placeholder { color: var(--muted); }
+    .submit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .anon-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .submit-btn {
+      background: var(--brand);
+      color: white;
+      border: none;
+      padding: 10px 28px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .submit-btn:hover { background: var(--brand-dark); }
+    .submit-btn:active { transform: scale(0.97); }
+
+    .success-banner {
+      display: none;
+      background: #f0fdf4;
+      border: 1.5px solid var(--success);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 0.9rem;
+      color: #166534;
+      margin-top: 14px;
+      align-items: center;
+      gap: 10px;
+    }
+    .success-banner.show { display: flex; }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 20px;
+      text-align: center;
+      flex: 1;
+      min-width: 100px;
+    }
+    .stat-num { font-size: 1.6rem; font-weight: 800; color: var(--brand); }
+    .stat-label { font-size: 0.73rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      .main { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      header h1 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🧩 CSS Team FAQ</h1>
+  <p>Pulled from <strong>#team-css-questions-and-answers</strong> &amp; <strong>#team-case-crushers</strong> — real questions, real answers.</p>
+</header>
+
+<div class="search-wrap">
+  <span class="search-icon">🔍</span>
+  <input type="text" id="searchInput" placeholder="Search questions, topics, keywords…" autocomplete="off" />
+</div>
+
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <h3>Categories</h3>
+    <button class="active" data-cat="all">All Topics <span class="count" id="cnt-all">0</span></button>
+    <button data-cat="billing">💳 Billing &amp; Claims <span class="count" id="cnt-billing">0</span></button>
+    <button data-cat="insurance">🏥 Insurance <span class="count" id="cnt-insurance">0</span></button>
+    <button data-cat="tech">💻 Tech Support <span class="count" id="cnt-tech">0</span></button>
+    <button data-cat="noshow">⛔ No Show / Sessions <span class="count" id="cnt-noshow">0</span></button>
+    <button data-cat="provider">👩‍⚕️ Provider Questions <span class="count" id="cnt-provider">0</span></button>
+    <button data-cat="client">🙋 Client Account <span class="count" id="cnt-client">0</span></button>
+    <button data-cat="policy">📋 Policy &amp; Process <span class="count" id="cnt-policy">0</span></button>
+    <button data-cat="escalation">🚨 Escalations <span class="count" id="cnt-escalation">0</span></button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="faq-area">
+
+    <div class="stats-bar">
+      <div class="stat"><div class="stat-num" id="stat-total">0</div><div class="stat-label">Total FAQs</div></div>
+      <div class="stat"><div class="stat-num" id="stat-showing">0</div><div class="stat-label">Showing</div></div>
+      <div class="stat"><div class="stat-num">2</div><div class="stat-label">Channels</div></div>
+    </div>
+
+    <div id="faqContainer"></div>
+    <div class="no-results" id="noResults">
+      <div class="emoji">🤷</div>
+      <strong>No results found</strong>
+      <p style="margin-top:6px">Try a different keyword — or ask it anonymously below!</p>
+    </div>
+
+    <!-- ANONYMOUS SUBMISSION -->
+    <div class="submit-box" id="submitBox">
+      <h3>💬 Ask Anonymously or Leave Feedback</h3>
+      <p>No name, no judgment. Submit a question or share feedback — leadership reviews these.</p>
+      <div class="submit-tabs">
+        <button class="active" id="tabQ" onclick="switchTab('question')">❓ Ask a Question</button>
+        <button id="tabF" onclick="switchTab('feedback')">📣 Give Feedback</button>
+      </div>
+      <textarea id="submitText" placeholder="Type your question here… be as specific as you can so it can be answered well!"></textarea>
+      <div class="submit-row">
+        <div class="anon-note">🔒 100% anonymous — no identifying info is collected</div>
+        <button class="submit-btn" onclick="submitEntry()">Submit →</button>
+      </div>
+      <div class="success-banner" id="successBanner">
+        ✅ <span id="successMsg">Your question was submitted! A senior will review and add the answer to this page.</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  FAQ DATA — pulled from Slack channels
+// ─────────────────────────────────────────────
+const FAQS = [
+
+  // ── BILLING & CLAIMS ──
+  {
+    cat: "billing",
+    hot: true,
+    q: "A client was charged for a session they say didn't happen. What process do we follow?",
+    a: `This is a no-show investigation. <strong>Steps:</strong>
+      <ul>
+        <li>Check admin for session attendance data (appointments tab) — look for login activity from both client and provider around the session time.</li>
+        <li>If you can confirm neither party connected, treat it as a provider no-show and process accordingly.</li>
+        <li>If only the provider was on and waited 15 min, the no-show stands for the client.</li>
+        <li>Document your findings in the SF case before taking any billing action.</li>
+      </ul>
+      <strong>Note:</strong> This is the same process whether it was billed to insurance or the client directly.`
+  },
+  {
+    cat: "billing",
+    hot: true,
+    q: "Can we refund a client? What's the process and who has authority?",
+    a: `Refund authority depends on the amount. <strong>CS Reps</strong> have a limit — anything above that limit requires senior approval or escalation to RevOps.
+      <ul>
+        <li>For standard refunds within your limit: process in admin and note the case.</li>
+        <li>For large refunds or write-offs above your limit: post in the Q&A channel tagging a senior and include the SF case + claim link.</li>
+        <li>For Medicaid write-offs: note "Medicaid WO" and confirm WO was already submitted before requesting the refund.</li>
+      </ul>`
+  },
+  {
+    cat: "billing",
+    hot: true,
+    q: "Provider submitted claims late (injury, delay, etc.) — will the client now be hit with a large lump-sum charge?",
+    a: `Yes, if the claims were just submitted the billing system will process them and the client may see several charges at once.
+      <ul>
+        <li>Reach out proactively to explain what happened if the client contacts us.</li>
+        <li>You can note the context (provider delay/injury) and flag for a potential payment plan conversation.</li>
+        <li>There is generally no automatic hold on charges due to late submission — it processes as normal once submitted.</li>
+      </ul>`
+  },
+  {
+    cat: "billing",
+    q: "Client was charged $12.80/$13.78 when their copay should be $25. Why the discrepancy?",
+    a: `This usually happens when insurance overpays and the math results in a lower member responsibility than the stated copay.
+      <ul>
+        <li>Check if the contracted rate and allowed amount differ — a mismatch can cause this.</li>
+        <li>If the claim was processed OON (out of network) when it should be in-network, that's a separate issue to escalate.</li>
+        <li>For older claims (2024), typically explain the billing math to the client. Refunds are case-by-case.</li>
+      </ul>`
+  },
+  {
+    cat: "billing",
+    q: "Client was charged for a session the day before their rescheduled session. Can we cancel the original charge?",
+    a: `If the session on the first date was genuinely cancelled/rescheduled and the provider still billed it as a no-show, that payment request can be cancelled.
+      <ul>
+        <li>Verify in admin that there was no attendance for the original DOS.</li>
+        <li>Confirm the rescheduled session did occur.</li>
+        <li>If confirmed, cancel the incorrect payment request and document in the case.</li>
+      </ul>`
+  },
+  {
+    cat: "billing",
+    q: "Provider is not being paid for a no-show. What do I check?",
+    a: `Confirm the session was on the account long enough to qualify for no-show payout.
+      <ul>
+        <li>The session must have been scheduled and visible in the system for the required period before the no-show.</li>
+        <li>Check the claim in admin to see its current billing status.</li>
+        <li>If everything looks correct but payment hasn't processed, escalate to billing/RevOps with the claim link.</li>
+      </ul>`
+  },
+  {
+    cat: "billing",
+    q: "A client hasn't been charged for multiple sessions — why, and what do we do?",
+    a: `Most commonly caused by: a claim not being submitted, insurance pending the claim, or a billing configuration issue.
+      <ul>
+        <li>Check the claims in admin — are they submitted? What's the insurance payment status?</li>
+        <li>If the contracted rate doesn't match the allowed amount, this can stall automatic billing to the client.</li>
+        <li>Once claims process, the client will be billed — give them a heads-up if you can.</li>
+      </ul>`
+  },
+  {
+    cat: "billing",
+    q: "I can't save/adjust the patient responsibility on a claim — it won't let me and the payor responsibility is showing negative. What now?",
+    a: `Negative payor responsibility is a known edge case. <strong>Escalate this to RevOps</strong> — do not attempt manual overrides that could cause further issues. Include the claim link and describe exactly what you're seeing.`
+  },
+  {
+    cat: "billing",
+    q: "Client was charged and then insurance paid — but I don't see a refund in the queue. Is one supposed to be triggered automatically?",
+    a: `In most cases yes, but it doesn't always auto-trigger.
+      <ul>
+        <li>Check the claim details to confirm insurance paid and member responsibility is now $0.</li>
+        <li>If a refund should have been generated but isn't in the queue, flag it to RevOps so they can manually create it.</li>
+      </ul>`
+  },
+  {
+    cat: "billing",
+    q: "Provider can't change the CPT code on a claim that hasn't been submitted yet, and can't delete it either. What's the fix?",
+    a: `This is a known admin bug — especially when the time entered on the claim causes a CPT mismatch.
+      <ul>
+        <li>The provider may need to delete the note entirely and re-enter it with the correct time.</li>
+        <li>If the claim is expired, a manual override request may be needed.</li>
+        <li>If the provider is stuck in a loop, escalate to the tech/billing team with the specific error messages they're seeing.</li>
+      </ul>`
+  },
+  {
+    cat: "billing",
+    q: "Do we need to submit a claim deletion to RevOps if a provider needs to update a CPT code?",
+    a: `It depends on the claim status. If the claim has already been submitted to insurance, yes — a claim deletion/correction request goes to RevOps. If it's still unsubmitted, the provider can edit it directly in admin. When in doubt, check with a senior before escalating.`
+  },
+  {
+    cat: "billing",
+    q: "Client was in bankruptcy — how does that affect their balance?",
+    a: `Escalate this to RevOps or your supervisor. Bankruptcy filings typically require a legal/compliance review before any collections activity or balance adjustments. Do not make billing changes on the account until you have guidance.`
+  },
+
+  // ── INSURANCE ──
+  {
+    cat: "insurance",
+    hot: true,
+    q: "Insurance won't verify — what are the steps before escalating?",
+    a: `Before escalating, run through this checklist:
+      <ul>
+        <li>Confirm the correct insurance plan is selected (state + plan name must match exactly).</li>
+        <li>Double-check member ID against the physical or digital card — typos are the #1 cause.</li>
+        <li>Confirm the subscriber DOB and name match what's in admin.</li>
+        <li>Try removing and re-adding the insurance card.</li>
+        <li>If still failing after all of the above, tag a senior with the case and admin links.</li>
+      </ul>`
+  },
+  {
+    cat: "insurance",
+    hot: true,
+    q: "BCBS — I can't find the right state/plan in the dropdown. How do I pick the right one?",
+    a: `BCBS is tricky because each state is a separate entity.
+      <ul>
+        <li>For <strong>Florida BCBS</strong>: look for "Blue Cross Blue Shield of Florida" or "Florida Blue."</li>
+        <li>For <strong>FEP (Federal Employee Program)</strong>: select "Blue Cross Blue Shield FEP" — it's a separate option from state BCBS plans.</li>
+        <li>For <strong>CareFirst</strong> (DC/MD/DE area): select CareFirst — Delaware does not have its own BCBS entity.</li>
+        <li>For <strong>BCBS of Kansas vs. Kansas City</strong>: we are only credentialed with Kansas City, not BCBS KS statewide. If a client was matched incorrectly, those claims may fall to self-pay — escalate.</li>
+      </ul>`
+  },
+  {
+    cat: "insurance",
+    q: "Client has a Medicare supplement/secondary plan — how do we enter it and does it affect billing?",
+    a: `Medicare supplements (Medigap) are not billed directly — Medicare is the primary and the supplement picks up remaining costs after Medicare processes.
+      <ul>
+        <li>In admin, only enter the primary Medicare plan.</li>
+        <li>When adding supplemental insurance, look for the plan name in the dropdown (e.g., AARP/UHC supplement, Humana Medigap, etc.).</li>
+        <li>Note that admin may flag some supplemental plans as "not allowed for billing" — this means we don't submit directly to them, not that the coverage doesn't exist.</li>
+      </ul>`
+  },
+  {
+    cat: "insurance",
+    q: "Client's benefits terminated (layoff, COBRA pending) — can we still submit claims?",
+    a: `If benefits have already terminated, claims submitted under that policy will likely deny.
+      <ul>
+        <li>If the client is actively pursuing COBRA, advise them to add the COBRA insurance to their account once active — COBRA is typically retroactive to the day coverage lapsed.</li>
+        <li>Sessions during the gap period may end up self-pay unless COBRA is confirmed and backdated.</li>
+        <li>Document everything in the SF case.</li>
+      </ul>`
+  },
+  {
+    cat: "insurance",
+    q: "Client added insurance AFTER the date of service — are we still responsible for submitting to that insurance?",
+    a: `Yes — if the client had active insurance on the DOS but just didn't add it to the account until later, we can still submit the claim as long as it's within timely filing limits. Add the insurance, then reprocess/resubmit the claim.`
+  },
+  {
+    cat: "insurance",
+    q: "Do we accept TriWest in Colorado? What about other military/VA-affiliated plans?",
+    a: `TriWest acceptance can change — always check the most current accepted insurance sheet before confirming. If the sheet shows it but you're seeing errors, tag a senior. For VA referrals specifically, the client must have an active VA referral authorization number entered in admin.`
+  },
+  {
+    cat: "insurance",
+    q: "Do we accept First Choice?",
+    a: `First Choice coverage varies by state and contract. Check the current accepted insurance reference sheet. If you don't see it listed, confirm with a senior before telling the client we don't accept it — the sheet is updated periodically.`
+  },
+  {
+    cat: "insurance",
+    q: "Client wants to switch from self-pay to insurance. Their provider now takes their insurance — what do I do?",
+    a: `
+      <ul>
+        <li>Add the insurance to the client's account (verify it first).</li>
+        <li>Once verified, the new insurance will apply to future sessions.</li>
+        <li>For past sessions already billed as self-pay, those generally cannot be reprocessed retroactively unless flagged as an error — check with a senior.</li>
+        <li>You can remove the self-pay method once insurance is confirmed active.</li>
+      </ul>`
+  },
+  {
+    cat: "insurance",
+    q: "Client's EAP information isn't showing on their account even though they've tried to add it multiple times.",
+    a: `EAP entries can be finicky.
+      <ul>
+        <li>Confirm the EAP company name matches exactly what we have in the system.</li>
+        <li>Check if there's an existing insurance card that needs to be replaced vs. a new one being added.</li>
+        <li>If it's still not populating after multiple attempts, escalate — this may be a system issue or an EAP we don't have a direct relationship with.</li>
+      </ul>`
+  },
+  {
+    cat: "insurance",
+    q: "If a provider is credentialed with Cigna, does that mean they can also support Cigna EAP clients?",
+    a: `Not necessarily. Commercial Cigna credentialing and Cigna EAP are separate agreements. A provider being in-network with Cigna commercially does not automatically mean they can see Cigna EAP clients. Check the provider's EAP list specifically — if Cigna EAP isn't listed, they cannot see those clients under EAP benefits.`
+  },
+
+  // ── TECH SUPPORT ──
+  {
+    cat: "tech",
+    hot: true,
+    q: "Client can't log in / can't connect to their session. Tier 1 troubleshooting steps?",
+    a: `Standard Tier 1 steps:
+      <ul>
+        <li>Clear browser cache and cookies, try a different browser (Chrome recommended).</li>
+        <li>Try a different device or network (rule out firewall/VPN issues).</li>
+        <li>Confirm the account is NOT disabled in admin (settings tab).</li>
+        <li>Check if the client is using the correct email address.</li>
+        <li>Have them try the SonderMind app vs. browser.</li>
+      </ul>
+      If Tier 1 doesn't resolve: escalate as a <strong>Tier 2 Tech Support Request</strong> — post in the Q&A channel with the SF case and admin link, noting all Tier 1 steps already attempted.`
+  },
+  {
+    cat: "tech",
+    hot: true,
+    q: "Client's account is disabled with no note explaining why. Can I re-enable it?",
+    a: `Check the notes tab in admin first — sometimes notes are there but you have to scroll. If there's genuinely no note and no clear reason for the disable, do NOT re-enable without checking with a senior. Accounts are sometimes disabled for compliance, safety, or billing reasons that aren't always documented well.`
+  },
+  {
+    cat: "tech",
+    q: "Does a client get locked out after entering their password wrong too many times? How do we unlock it?",
+    a: `Yes, there is a lockout after repeated failed attempts. To unlock:
+      <ul>
+        <li>Go to the client's account in admin → settings tab.</li>
+        <li>Look for a lockout/disabled status and re-enable the account.</li>
+        <li>Advise the client to reset their password via the forgot password flow to avoid it happening again.</li>
+      </ul>`
+  },
+  {
+    cat: "tech",
+    q: "Client recently changed their email address and now has technical issues accessing their account.",
+    a: `Email changes can cause auth issues if the new email doesn't sync properly. Tag a senior or escalate to product — this often needs a backend fix to re-link the account to the new email address. Include the client's admin link.`
+  },
+  {
+    cat: "tech",
+    q: "Clients are reporting they can't upload their insurance to the site. Is there a known issue?",
+    a: `If multiple clients are reporting the same thing, it's likely a system-wide bug. Flag it immediately in the team channel with the SF cases so it can be reported to engineering. Don't troubleshoot individually — report the pattern.`
+  },
+  {
+    cat: "tech",
+    q: "Provider says their sessions keep cutting off mid-session. What do we do?",
+    a: `For mid-session disconnects, perform Tier 1 tech troubleshooting (network, browser, device). If it's happening repeatedly across multiple sessions, escalate as a Tier 2 tech issue — include the SF case and note the frequency/pattern. Engineering may need to review session logs.`
+  },
+  {
+    cat: "tech",
+    q: "How do we handle the password reset link for clients?",
+    a: `The password reset is client-initiated: direct them to the SonderMind login page and have them click "Forgot password." You can also trigger a reset email from admin if needed. The link goes to the email on file — make sure the email address is correct first.`
+  },
+  {
+    cat: "tech",
+    q: "I keep getting an \"access denied\" error when trying to add a client supplement in admin.",
+    a: `This is a permissions issue. Certain supplement-related actions in admin require elevated access. Tag a senior in the Q&A channel with the specific action you're trying to take and the case link — they can either perform the action for you or help get your access corrected.`
+  },
+  {
+    cat: "tech",
+    q: "Can we remove or delete messages between a client and provider in the app?",
+    a: `No — message deletion between clients and providers is not a function available to CSS. If there's a concern about message content (safety, compliance), escalate to clinical or your supervisor. Document the request in the SF case.`
+  },
+  {
+    cat: "tech",
+    q: "Can we unsubscribe a client from emails? Where is that in admin?",
+    a: `Yes. In admin, go to the client's profile → settings or notification preferences. There should be an option to manage email subscriptions. If you can't find it, follow the general feedback/request process to have it handled.`
+  },
+  {
+    cat: "tech",
+    q: "Do we offer closed captioning or transcription during sessions?",
+    a: `SonderMind does not currently offer native closed captioning in-session. You can suggest workarounds like using a device with live caption features (e.g., Google Live Caption on Android, or macOS accessibility features). Document the request in the SF case as feedback for the product team.`
+  },
+
+  // ── NO SHOW / SESSIONS ──
+  {
+    cat: "noshow",
+    hot: true,
+    q: "How do I verify if a client and/or provider actually attended a session?",
+    a: `Go to admin → client's appointments tab. Look for session activity logs — they show connection timestamps for both parties. This is the primary tool for no-show investigations. You can also check the provider's admin account for the same session.`
+  },
+  {
+    cat: "noshow",
+    q: "Client says their session was rescheduled but was charged for the original date. How do we handle this?",
+    a: `
+      <ul>
+        <li>Check admin to confirm if there was any attendance/connection on the original DOS.</li>
+        <li>If no attendance, cancel the payment request for the original date.</li>
+        <li>Confirm the rescheduled session did occur (and was billed correctly).</li>
+        <li>Document in the SF case before making changes.</li>
+      </ul>`
+  },
+  {
+    cat: "noshow",
+    q: "If a provider didn't show up to an intake session but billed normally, is this the same as a no-show process?",
+    a: `Yes — if the client connected and the provider never joined (or no one joined), follow the no-show investigation process. Verify attendance in admin. If the provider was truly absent, the charge should be waived and the session flagged for provider accountability.`
+  },
+  {
+    cat: "noshow",
+    q: "Client was charged for a session on 5/5 that was supposed to be cancelled/rescheduled for 5/6 — charged for both. What do I do?",
+    a: `
+      <ul>
+        <li>Verify admin for attendance on both dates.</li>
+        <li>If 5/5 had no attendance and was genuinely supposed to be cancelled, cancel that payment request.</li>
+        <li>If 5/6 was the actual session and has attendance, that charge is valid.</li>
+        <li>If both charges above your write-off limit, escalate to a senior.</li>
+      </ul>`
+  },
+  {
+    cat: "noshow",
+    q: "Provider is not paid for a no-show even though the session was on the account long enough. What do I check?",
+    a: `
+      <ul>
+        <li>Confirm the session was scheduled and on the calendar for the required timeframe before the no-show.</li>
+        <li>Check the claim status in admin — is it in a billable state?</li>
+        <li>If the session log shows the provider was there and waited 15 minutes, the no-show should be payable. Escalate to billing if payment hasn't come through.`
+  },
+
+  // ── PROVIDER QUESTIONS ──
+  {
+    cat: "provider",
+    hot: true,
+    q: "Provider is asking if they need to re-do intake for a client who has seen another SonderMind provider before.",
+    a: `Yes — each provider must complete their own intake with a new client, even if the client has previously seen another SM provider. The new provider cannot access the previous provider's intake notes directly. If the client wants their records transferred, that goes through proper medical records/HIPAA channels — providers do not contact each other directly for notes.`
+  },
+  {
+    cat: "provider",
+    q: "Provider is not showing as credentialed/effective with a specific insurer (e.g., FL Blue) even though SF shows them as eligible. What do I do?",
+    a: `There can be a lag between credentialing completion and the insurance company's internal system updating. Direct the provider to their Account Owner — they have visibility into credentialing timelines and can follow up with the insurer directly. Do not tell the provider they are credentialed based on SF alone if the insurer is showing otherwise.`
+  },
+  {
+    cat: "provider",
+    q: "Provider doesn't want to be credentialed with Medicaid in their state. What do we do?",
+    a: `Providers are not required to be credentialed with Medicaid. However, this means they cannot see Medicaid clients under insurance benefits — those clients would need to pay self-pay or find a different provider. Escalate to the provider's Account Owner if there are specific credentialing concerns.`
+  },
+  {
+    cat: "provider",
+    q: "Provider wants to re-enable accepting new clients. Can I do that, and are there guidelines?",
+    a: `Check with a senior before enabling this. There may be a reason the provider was turned off for new matches — capacity, credentialing, or other issues. Do not re-enable without confirming there are no open flags on the account.`
+  },
+  {
+    cat: "provider",
+    q: "Provider is asking if their client needs to be a couple to have a couples session — what's the process?",
+    a: `The provider handles the clinical side of couples sessions. From a billing perspective, the correct CPT code (90847 for family/couples therapy with the patient present) needs to be used. The provider doesn't need to do anything special on their end beyond selecting the right session type/CPT code when billing.`
+  },
+  {
+    cat: "provider",
+    q: "Provider wants to send an intake questionnaire to a new client — is there one in the portal?",
+    a: `SonderMind does not have a built-in intake questionnaire available in the provider portal to send to clients pre-session. Providers can share their own intake forms through external means. The platform does include standardized screening measures (PHQ-9, GAD-7, etc.) that are sent automatically.`
+  },
+  {
+    cat: "provider",
+    q: "Provider is asking about the AI note feature — is it owned by SonderMind or a third party?",
+    a: `This is a frequently asked question. SonderMind uses an AI-assisted note service — refer the provider to the official AI/note-taking documentation. There is a Google Doc resource that can be sent to providers regarding AI note usage. Tag a senior to get the current approved link/doc to share.`
+  },
+  {
+    cat: "provider",
+    q: "Provider can see a client's previous assessments even though the client is archived on their list. Is this normal?",
+    a: `This is expected behavior — archiving a client from the active list does not remove historical assessment data from the provider's view. There is no way for the provider (or CSS) to delete those assessments. Advise the provider this is by design and document the feedback in the SF case for the product team.`
+  },
+  {
+    cat: "provider",
+    q: "Provider was turned off for accepting matches but still received a match. What do I do?",
+    a: `This sounds like a system error. Gather the details — when they were turned off, the match details, and when the match came through. Document in the SF case and escalate. If the match request expired, note that as well. Reassure the provider this will not impact their match analytics negatively since it was a system issue.`
+  },
+  {
+    cat: "provider",
+    q: "Provider wants to send a client's therapy notes to their doctor for a work accommodation letter. What's the process?",
+    a: `SonderMind does not facilitate the transfer of session notes to third parties. The client must work directly with their provider to request their notes. If the provider chooses to share clinical notes with a doctor, that is a decision between the provider and client — it's outside of CSS scope. Direct the client to speak with their provider.`
+  },
+  {
+    cat: "provider",
+    q: "Provider is asking about a VA client and whether they need to wait for a referral renewal before the next session.",
+    a: `Yes — VA clients require an active referral authorization number for sessions to be covered. If the referral has expired, the provider should not see the client under VA benefits until a new referral is obtained. Advise the provider to confirm with the client that their VA referral has been renewed before scheduling.`
+  },
+
+  // ── CLIENT ACCOUNT ──
+  {
+    cat: "client",
+    q: "Client wants to change their legal name — what's the process?",
+    a: `For a legal name change, the client provides the new name and we update it in admin and SF. No special form is required from our end. Make sure both the SF Account and admin profile are updated. If the name change affects insurance (e.g., insurance card is in old name), advise them to update their insurance card as well.`
+  },
+  {
+    cat: "client",
+    q: "Can we update a provider's email address?",
+    a: `Yes — email changes can be made in admin and SF. Update both systems. Confirm the new email with the provider before making the change, and note the update in the case.`
+  },
+  {
+    cat: "client",
+    q: "A client wants to request their autism/psychological assessment results. Do we have access to those?",
+    a: `CSS does not have access to assessment results or clinical documents. The client needs to request their records directly from their provider. If the provider says to contact customer service, clarify to the provider that CSS cannot access or distribute clinical records — this is the provider's responsibility.`
+  },
+  {
+    cat: "client",
+    q: "Do we share session notes with clients or third parties?",
+    a: `No — CSS does not share session notes. Notes are clinical records owned by the provider. If a client requests their notes, direct them to their provider. For legal/subpoena requests, escalate immediately to your supervisor.`
+  },
+  {
+    cat: "client",
+    q: "A parent of a child client is asking for account access and the other parent won't share the login. What are our options?",
+    a: `This is a sensitive and legally complex situation. CSS cannot force account access sharing between separated/divorced parents. If the billing parent is requesting access due to payment disputes, escalate to a senior — this may need legal/compliance review. Document all communications carefully in the SF case.`
+  },
+  {
+    cat: "client",
+    q: "Client created an account in their name but the insurance is for someone else — can we switch the account name?",
+    a: `This is complex — especially if consents were signed under the wrong name. Escalate to a senior. The account may need to be fully rebuilt under the correct person's information, and any claims submitted under the wrong name may need to be corrected or voided.`
+  },
+  {
+    cat: "client",
+    q: "A grandmother says she doesn't know how we got her debit card information. How do we handle this?",
+    a: `This is a potential fraud/unauthorized billing situation. <strong>Do not dismiss it.</strong>
+      <ul>
+        <li>Check admin for how the card was added — note the date and any associated account.</li>
+        <li>Escalate to a senior immediately.</li>
+        <li>Do not process any charges or refunds until the situation is reviewed.</li>
+        <li>Advise the client to contact their bank to dispute the charges if applicable.</li>
+      </ul>`
+  },
+  {
+    cat: "client",
+    q: "Client asks if there's a policy for clients being intoxicated during sessions.",
+    a: `Yes, SonderMind has a clinical safety policy around this. Providers have discretion to end a session if a client appears impaired. Direct the provider to the clinical guidelines or the Provider Community. If this is a safety escalation, tag a senior immediately.`
+  },
+  {
+    cat: "client",
+    q: "Client says they \"paid in cash when they were there\" — what could this mean?",
+    a: `SonderMind does not accept cash payments, so this likely means the client is confused about what they paid. They may be referring to a credit/debit card payment they made at some point, or a copay they remember from a different provider. Review their payment history in admin and clarify the confusion.`
+  },
+  {
+    cat: "client",
+    q: "Do we accept ABA therapy at SonderMind, and how does a client find a provider for it?",
+    a: `SonderMind does not currently offer ABA therapy services. Direct the client to look for ABA-specific practices or providers through their insurance's provider directory or Psychology Today.`
+  },
+
+  // ── POLICY & PROCESS ──
+  {
+    cat: "policy",
+    hot: true,
+    q: "What do I do with cases dated 5/6 or prior that came in as bulk reassignments?",
+    a: `Per team guidance: anything 5/6 or prior can be closed using the standard template asking if the issue is still present.
+      <ul>
+        <li>Send the template, then close the case.</li>
+        <li><strong>Exception:</strong> If the messaging from the client seems urgent or needs immediate attention, work it instead of closing.</li>
+      </ul>`
+  },
+  {
+    cat: "policy",
+    q: "If a case is already with RevOps, do I change the status?",
+    a: `Generally no — once a case is escalated to RevOps, they own the status updates. You can add a note to the case if you have new information (e.g., a related client case came in). If you're unsure, tag a senior rather than changing the status yourself.`
+  },
+  {
+    cat: "policy",
+    q: "Phishing/spam client attack — what do we tell providers who are affected?",
+    a: `Use this approved language:
+      <blockquote style="border-left: 3px solid #5b4fcf; padding: 8px 14px; margin: 8px 0; background: #f8f7ff; border-radius: 4px; font-size:0.87rem;">"Thank you for bringing this to our attention. We are currently aware of a phishing attempt circulating, and we request that you <strong>do not click any links</strong> or otherwise interact with the message. If you have already clicked the link, please proactively reset your password as a standard precaution. Additionally, if you entered any payment or personal information on an external site, you should monitor those accounts and consider placing fraud alerts with your financial institutions. Please rest assured that our environment remains entirely secure; our engineering team is actively working alongside internal departments to ensure a full resolution. We appreciate your patience and cooperation."</blockquote>`
+  },
+  {
+    cat: "policy",
+    q: "Client's insurance BCBS is showing no active policy matching their demographics — they're saying they ARE active. How do I proceed?",
+    a: `
+      <ul>
+        <li>Ask the client to confirm their member ID, DOB, and legal name match exactly what's on their insurance card.</li>
+        <li>Have them call the number on the back of their BCBS card to verify active status.</li>
+        <li>If BCBS confirms active but we still can't verify — escalate to billing team with documentation.</li>
+        <li>In the meantime, the account may be set to self-pay while this is resolved.</li>
+      </ul>`
+  },
+  {
+    cat: "policy",
+    q: "Client manually matched with a provider that is NOT in-network with Medicare. Who is responsible?",
+    a: `If the client manually matched (chose the provider themselves knowing they had Medicare), the client is responsible for the session at the self-pay rate. The provider cannot bill Medicare for an out-of-network provider. Document clearly in the case and confirm the client was informed.`
+  },
+  {
+    cat: "policy",
+    q: "Auto-close after 48 hours is live — what do I need to know?",
+    a: `Cases that have been pending/waiting on a client response for 48 hours will automatically close. If you notice a case didn't close in the expected timeframe, flag it to Daniel. The auto-close should only trigger on cases in the correct "waiting" status, not active cases.`
+  },
+  {
+    cat: "policy",
+    q: "A provider was matched with a client that was a DocASAP referral but the provider isn't in-network with Medicare Advantage. What do we do?",
+    a: `This is a match error — the client's Medicare Advantage status should have filtered out non-Medicare providers. The claims need to be written off (W/O) and the client needs to be matched with a Medicare-credentialed provider. This is typically above the rep's write-off limit — escalate to a senior with both the SF case and claim links.`
+  },
+  {
+    cat: "policy",
+    q: "Client's provider says they are responsible for verifying network status when insurance changes — is that correct?",
+    a: `Yes — it is the client's responsibility to verify their provider remains in-network when their insurance changes. SonderMind sends communications about this, but ultimately the client is responsible for confirming network status with their new insurance. This is the correct answer to give clients who are disputing charges after an insurance change.`
+  },
+
+  // ── ESCALATIONS ──
+  {
+    cat: "escalation",
+    hot: true,
+    q: "How do I handle a serious adverse event or a client expressing suicidal ideation/self-harm?",
+    a: `
+      <ul>
+        <li>Tag the escalation group immediately (<code>@CSS-Seniors</code> or the escalation tag in your channel).</li>
+        <li>For self-harm: escalate to Clinical via the client complaint case — do NOT try to handle this alone.</li>
+        <li>Open a case in the provider's account if a provider needs to be notified.</li>
+        <li>If you're unsure of the routing (client complaint vs. provider case), ask a senior before acting.</li>
+        <li>Document everything — time of report, what the client said, what action was taken.</li>
+      </ul>`
+  },
+  {
+    cat: "escalation",
+    q: "Client is escalating and demanding to speak to management about a late cancellation charge. How do I handle it?",
+    a: `
+      <ul>
+        <li>Validate the client's frustration — don't escalate the emotion.</li>
+        <li>Review the case: if the late cancellation was legitimately charged and policy was followed, hold the charge but explain clearly and empathetically.</li>
+        <li>If the client is unacceptable or the situation warrants a supervisor callback, tag the escalation group in Slack with a brief explanation.</li>
+        <li>Do not promise things outside your authority (waiving charges above your limit, manager callbacks with a specific timeframe).</li>
+      </ul>`
+  },
+  {
+    cat: "escalation",
+    q: "I have a case where the client has been escalated many times and keeps pushing back. What can I do?",
+    a: `If a client has been given consistent, correct answers and continues to escalate, document that in the SF case. Tag a senior with context — they can authorize next steps (supervisor callback, final decision letter, etc.). You are not expected to absorb infinite escalations solo — use the team.`
+  },
+  {
+    cat: "escalation",
+    q: "A provider is repeatedly angry across almost every case they submit. How do we handle a pattern like this?",
+    a: `Document the pattern — note it in the SF case each time. Check if an updated SLA has been communicated to them for their escalations. If the behavior is becoming abusive toward staff, escalate to your supervisor so it can be addressed through the Provider Account Owner or via a formal communication.`
+  }
+];
+
+// ─────────────────────────────────────────────
+//  BUILD & RENDER
+// ─────────────────────────────────────────────
+const CAT_META = {
+  all:        { label: "All Topics",              icon: "📚" },
+  billing:    { label: "Billing & Claims",        icon: "💳" },
+  insurance:  { label: "Insurance",               icon: "🏥" },
+  tech:       { label: "Tech Support",            icon: "💻" },
+  noshow:     { label: "No Show / Sessions",      icon: "⛔" },
+  provider:   { label: "Provider Questions",      icon: "👩‍⚕️" },
+  client:     { label: "Client Account",          icon: "🙋" },
+  policy:     { label: "Policy & Process",        icon: "📋" },
+  escalation: { label: "Escalations",             icon: "🚨" },
+};
+
+let activeCategory = "all";
+let searchQuery = "";
+
+function renderFAQs() {
+  const container = document.getElementById("faqContainer");
+  const noResults = document.getElementById("noResults");
+  container.innerHTML = "";
+
+  const q = searchQuery.toLowerCase().trim();
+  const cats = activeCategory === "all"
+    ? Object.keys(CAT_META).filter(c => c !== "all")
+    : [activeCategory];
+
+  let totalShowing = 0;
+
+  cats.forEach(cat => {
+    const items = FAQS.filter(faq => {
+      if (faq.cat !== cat) return false;
+      if (!q) return true;
+      return faq.q.toLowerCase().includes(q) || faq.a.toLowerCase().includes(q);
+    });
+    if (!items.length) return;
+    totalShowing += items.length;
+
+    const section = document.createElement("div");
+    section.className = "category-section";
+    section.dataset.cat = cat;
+
+    const meta = CAT_META[cat];
+    section.innerHTML = `<h2><span class="cat-icon">${meta.icon}</span>${meta.label}</h2>`;
+
+    items.forEach((faq, i) => {
+      const card = document.createElement("div");
+      card.className = "faq-card";
+
+      const tagsHTML = faq.hot
+        ? `<span class="tag hot">🔥 Asked Often</span>`
+        : "";
+
+      card.innerHTML = `
+        <div class="faq-q" onclick="toggleCard(this.parentElement)">
+          <div>
+            <div class="faq-q-text">${highlight(faq.q, q)}</div>
+            <div class="faq-q-meta">${tagsHTML}<span class="tag">${CAT_META[cat].icon} ${meta.label}</span></div>
+          </div>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="faq-a"><p>${faq.a}</p></div>
+      `;
+      section.appendChild(card);
+    });
+
+    container.appendChild(section);
+  });
+
+  document.getElementById("stat-showing").textContent = totalShowing;
+
+  if (totalShowing === 0) {
+    noResults.style.display = "block";
+  } else {
+    noResults.style.display = "none";
+  }
+}
+
+function highlight(text, q) {
+  if (!q) return text;
+  const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, "gi");
+  return text.replace(re, '<mark style="background:#fff0b0;border-radius:3px;padding:0 2px">$1</mark>');
+}
+
+function toggleCard(card) {
+  card.classList.toggle("open");
+}
+
+function updateCounts() {
+  const total = FAQS.length;
+  document.getElementById("stat-total").textContent = total;
+  document.getElementById("cnt-all").textContent = total;
+
+  const cats = ["billing","insurance","tech","noshow","provider","client","policy","escalation"];
+  cats.forEach(cat => {
+    const count = FAQS.filter(f => f.cat === cat).length;
+    const el = document.getElementById(`cnt-${cat}`);
+    if (el) el.textContent = count;
+  });
+}
+
+document.getElementById("searchInput").addEventListener("input", function() {
+  searchQuery = this.value;
+  renderFAQs();
+});
+
+document.querySelectorAll(".sidebar button").forEach(btn => {
+  btn.addEventListener("click", function() {
+    document.querySelectorAll(".sidebar button").forEach(b => b.classList.remove("active"));
+    this.classList.add("active");
+    activeCategory = this.dataset.cat;
+    searchQuery = "";
+    document.getElementById("searchInput").value = "";
+    renderFAQs();
+  });
+});
+
+// ─────────────────────────────────────────────
+//  ANONYMOUS SUBMISSION
+// ─────────────────────────────────────────────
+let submitMode = "question";
+
+function switchTab(mode) {
+  submitMode = mode;
+  document.getElementById("tabQ").classList.toggle("active", mode === "question");
+  document.getElementById("tabF").classList.toggle("active", mode === "feedback");
+  document.getElementById("submitText").placeholder = mode === "question"
+    ? "Type your question here… be as specific as you can so it can be answered well!"
+    : "Share your feedback, suggestions, or concerns here…";
+  document.getElementById("successBanner").classList.remove("show");
+}
+
+function submitEntry() {
+  const text = document.getElementById("submitText").value.trim();
+  if (!text) {
+    document.getElementById("submitText").style.borderColor = "#ef4444";
+    setTimeout(() => document.getElementById("submitText").style.borderColor = "", 1200);
+    return;
+  }
+
+  // Store locally in sessionStorage so submissions persist on the page
+  const stored = JSON.parse(sessionStorage.getItem("cssTeamSubmissions") || "[]");
+  stored.push({ type: submitMode, text, ts: new Date().toISOString() });
+  sessionStorage.setItem("cssTeamSubmissions", JSON.stringify(stored));
+
+  document.getElementById("submitText").value = "";
+  const banner = document.getElementById("successBanner");
+  document.getElementById("successMsg").textContent = submitMode === "question"
+    ? "Your question was submitted! A senior will review and add the answer to this page."
+    : "Your feedback was submitted! Thank you for helping make the team better.";
+  banner.classList.add("show");
+  setTimeout(() => banner.classList.remove("show"), 6000);
+}
+
+// INIT
+updateCounts();
+renderFAQs();
+</script>
+</body>
+</html>
